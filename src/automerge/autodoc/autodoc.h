@@ -28,6 +28,12 @@ typedef struct autodoc_Autodoc  {
 	AMstack *stack;
 	Size flat_size;
 	unsigned char *flat_data;
+
+	/* Append-Only Optimization State */
+	uint8_t *base_data;      /* The binary we loaded from */
+	Size base_len;
+	/* Note: We don't store base_heads because AMitems iterators can become
+	 * invalid. Instead, we temporarily load base_data to get its heads when needed. */
 } autodoc_Autodoc;
 
 typedef struct autodoc_ChangesState {
@@ -45,6 +51,9 @@ new_expanded_autodoc(autodoc_FlatAutodoc* flat, MemoryContext parentcontext);
 
 /* Helper function that either detoasts or expands. */
 autodoc_Autodoc *DatumGetAutodoc(Datum d);
+
+/* Invalidate the flat cache when document is modified */
+void invalidate_flat_cache(autodoc_Autodoc *doc);
 
 /* Helper macro to detoast and expand autodocs arguments */
 #define AUTODOC_GETARG(n)  DatumGetAutodoc(PG_GETARG_DATUM(n))
